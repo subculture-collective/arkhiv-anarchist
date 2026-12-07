@@ -18,7 +18,7 @@ release and `deploy/archive-core.env` pins its immutable image digest.
 | Public access | all 700 public variants are automatic access: the owner's collection decision (`review-public-collection --approve-public`), not manual reviews |
 | Routing | `core` joins `arkhiv-pilot_public-reader` as `anarchist-core`. The web container `arkhiv-pilot-public-web-1` bind-mounts `/mnt/spektr/server/data/arkhiv/public-nginx.conf`, whose `/api/` location resolves `anarchist-core:8080` through Docker DNS at request time, so a recreated core is picked up without a reload |
 | arkhiv.subcult.tv | its Caddy site sends `/api/documents*`, `/api/assets/*` and `/api/collections` to the same web container, so those paths follow the same upstream |
-| Legacy API | `arkhiv-pilot-public-api-1` (Compose project `arkhiv-pilot`), stopped and kept for rollback, with database `arkhiv` in `arkhiv-pilot-db-1` |
+| Legacy API | Retired on 2026-12-06: the `public-api` service is out of `/mnt/spektr/server/data/arkhiv/compose.json` (Compose project `arkhiv-pilot`) and the container `arkhiv-pilot-public-api-1` is removed. The image and the database `arkhiv` in `arkhiv-pilot-db-1` are kept, and the rollback below recreates the container |
 | Cutover evidence | `cutover-20261114/` in the project directory: the off-host backup copy it was built from, the export, migration plan and apply receipts, comparisons and the switch script |
 
 The `arkhiv_reader` role has `default_transaction_read_only=on`. `migrate`
@@ -105,6 +105,14 @@ S=/mnt/spektr/server/data/anarchist-core/cutover-20261114/scripts/switch.sh
 bash $S legacy   # start the legacy API, wait for /api/ready, restore proxy_pass http://public-api:8080
 bash $S core     # point /api at anarchist-core:8080, check /api/version, stop the legacy API
 ```
+
+When the legacy API container is missing, `legacy` first recreates it. It puts
+`public-api` back into the pilot `compose.json` from
+`cutover-20261114/host-backups/arkhiv-pilot-compose-with-public-api.json`, but only
+if nothing else in that file changed since the retirement, keeps the file it
+replaces as `compose.json.before-legacy-rollback-<time>`, and runs
+`docker compose up -d --no-deps public-api`. This step was checked on 2026-12-06
+with a dry run only. `core` accepts any core version in `/api/version`.
 
 On the legacy API `/api/version` returns 404 and `/api/ready` reports revision
 `85f100f`. The original nginx config is kept beside the live one as
