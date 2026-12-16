@@ -134,7 +134,7 @@ test("selected identity fits the configured catalog", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Document reader" })).toHaveAttribute("data-fullscreen", "true");
   await page.getByRole("button", { name: "Exit full screen", exact: true }).click();
   await expect(page.getByRole("region", { name: "Document reader" })).not.toHaveAttribute("data-fullscreen", "true");
-  await expect(page.getByText("No reuse license is asserted.", { exact: false })).toBeVisible();
+  await expect(page.getByText("This archive grants no reuse license of its own.", { exact: false })).toBeVisible();
 });
 
 test("search snippets wrap long source tokens on narrow screens", async ({ page }) => {
