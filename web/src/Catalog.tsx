@@ -7,6 +7,7 @@ import {
   type Listing,
 } from "./App";
 import { FavoriteButton, type BrowserFavorites } from "./Preferences";
+import { sourceLicense } from "./license";
 import { displayTitle } from "./title";
 
 export function Cover({
@@ -343,8 +344,9 @@ export default function Catalog({
                   favorites={favorites}
                 />
                 <p className="rights-label">
-                  Rights: {doc.rights === "unknown" ? "Unknown" : doc.rights} ·
-                  No reuse license asserted
+                  {sourceLicense(doc)
+                    ? `Listed as ${sourceLicense(doc)?.name} · Not confirmed with the author`
+                    : `Rights: ${doc.rights === "unknown" ? "Unknown" : doc.rights} · No reuse license asserted`}
                 </p>
                 {doc.hits.map((hit, index) => (
                   <p className="search-hit" key={index}>

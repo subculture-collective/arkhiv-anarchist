@@ -4,7 +4,7 @@
 
 Preserved zines and pamphlets with their source records, a catalog, an on-site reader and downloads. The first collection is the Anarchist Zine Archive: zines on mutual aid, abolition, ecology, work and anarchist thought, preserved from Internet Archive's `ZineArchive` item.
 
-Every document keeps its original file, its source history and a note on rights. The rights are unknown, and the archive does not grant any reuse license. Many titles come from source filenames and are provisional catalog labels, not researched bibliographic titles. To ask for a correction or removal, write to info@subcult.tv.
+Every document keeps its original file, its source history and a note on rights. Internet Archive lists the item under CC BY-NC-ND 4.0, a license its uploader chose; whether each author agreed is not confirmed, and the archive grants no reuse license of its own. Many titles come from source filenames and are provisional catalog labels, not researched bibliographic titles. To ask for a correction or removal, write to info@subcult.tv.
 
 Public site: https://anarchist-archive.subcult.tv
 

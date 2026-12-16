@@ -1,3 +1,4 @@
+import { SOURCE_LICENSES, sourceLicense } from "./license";
 import { displayTitle } from "./title";
 import { lazy, Suspense, useEffect, useState } from "react";
 import Catalog from "./Catalog";
@@ -440,12 +441,24 @@ export default function App() {
                   </section>}
                   <section className="access-policy" aria-labelledby="rights-title">
                     <h2 id="rights-title">Rights and source</h2>
+                    {sourceLicense(doc) && (
+                      <p>
+                        License listed at Internet Archive:{" "}
+                        <a href={sourceLicense(doc)?.url}>
+                          {sourceLicense(doc)?.name}
+                        </a>
+                        . The uploader chose it for the whole collection. We
+                        haven’t confirmed that each author agreed to it.
+                      </p>
+                    )}
                     <details className="rights">
                       <summary>
                         <strong>
-                          Rights: {doc.rights === "unknown" ? "Unknown" : doc.rights}.
+                          {doc.rights === "unknown"
+                            ? "Author’s rights: not confirmed."
+                            : `Rights: ${doc.rights}.`}
                         </strong>{" "}
-                        No reuse license is asserted.
+                        This archive grants no reuse license of its own.
                       </summary>
                       <p>
                         {doc.variants.some((v) => v.public_approved)
@@ -521,9 +534,21 @@ export default function App() {
         <p>
           Public access follows a recorded collection policy or individual
           review. Availability here does not grant permission to reuse a
-          document. Rights remain unknown unless stated, and Anarchist Archive
-          asserts no reuse license. Newly acquired editions remain private until
+          document. Internet Archive lists the Anarchist Zine Archive collection
+          under{" "}
+          <a href={SOURCE_LICENSES.ZineArchive.url}>
+            {SOURCE_LICENSES.ZineArchive.name}
+          </a>
+          : credit the author, no commercial use, no altered versions. The
+          uploader chose that license, and we haven’t confirmed that each author
+          agreed to it. Rights stay with the authors, and Anarchist Archive
+          grants no license of its own. Newly acquired editions remain private until
           the required verification and approval checks pass.
+        </p>
+        <p>
+          This is an independent archive, not run or endorsed by the Internet Archive or the authors of these
+          zines. Money given to SUBCULT pays for hosting and software. It
+          doesn’t go to the authors, and reading is free either way.
         </p>
         <p>
           For corrections or removal requests, contact{" "}
@@ -535,7 +560,7 @@ export default function App() {
       <footer>
         <span>Anarchist Archive · A home for independent archives</span>
         <a href={id ? "/#about" : "#about"}>About, rights and contact</a>
-        <a href="https://subcult.tv/support">Support SUBCULT’s archive software</a>
+        <a href="https://www.patreon.com/subcult">Support SUBCULT on Patreon</a>
       </footer>
     </main>
   );
