@@ -7,7 +7,7 @@ import {
   type Listing,
 } from "./App";
 import { FavoriteButton, type BrowserFavorites } from "./Preferences";
-import { sourceLicense } from "./license";
+import { collectionIntroduction, sourceLicense } from "./license";
 import { displayTitle } from "./title";
 
 export function Cover({
@@ -119,7 +119,9 @@ export default function Catalog({
             collection?.name || "Collection unavailable"
           )}
         </h1>
-        <p className="collection-introduction">{collection?.introduction}</p>
+        <p className="collection-introduction">
+          {collectionIntroduction(collection)}
+        </p>
       </div>
       {featured && (
         <section className="front-feature" aria-label="From the collection">
