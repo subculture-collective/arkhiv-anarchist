@@ -14,7 +14,7 @@ Use the workbench only in a private operator environment with a separate state d
 
 ## Preservation and failure handling
 
-Existing managed jobs cover daily integrity audits, independent NUC backups, source refresh with resume/backoff, stale/failure monitoring and recurring fresh-database restores. Unsuccessful or incomplete source listings never advance the successful baseline. Source removal never deletes local originals. New and changed variants remain private until reviewed.
+Existing managed jobs cover daily integrity audits, independent backup-host backups, source refresh with resume/backoff, stale/failure monitoring and recurring fresh-database restores. Unsuccessful or incomplete source listings never advance the successful baseline. Source removal never deletes local originals. New and changed variants remain private until reviewed.
 
 Retention is still dry-run: seven daily, four weekly and six monthly candidates with qualification pins. Archive #56 owns bounded backup growth, current capacity measurements, deduplication, the 60-day projection and fresh independent restore proof. Keep every verified snapshot and pin until a separately reviewed deletion activation. Do not treat retention configuration as evidence that a calendar cycle or restore ran.
 

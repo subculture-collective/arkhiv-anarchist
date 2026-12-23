@@ -12,7 +12,7 @@ checks. The final change updates the reader's accessible home-link assertion
 to the renamed product. The built frontend assets match the private candidate
 that displayed the catalog and advanced the sample PDF from page 2 to page 3.
 
-Only `public-api` and `public-web` in Almaz's existing `arkhiv-pilot` Compose
+Only `public-api` and `public-web` in the production server's existing `arkhiv-pilot` Compose
 project were replaced. The database, private reader/API, operator, workers,
 archive ownership and content decisions remain in their existing scope. The
 public API retains its `arkhiv_public` role, `ARKHIV_PUBLIC=1` filter and read-only
@@ -33,7 +33,7 @@ Before replacement, a 19,061,219-byte production catalog checkpoint was retained
 with SHA-256
 `f5fcf14d589dadd044579aba00118dfbe9412987e18458d80ba56b09849be0f6`.
 The protected qualification directory is
-`/mnt/spektr/server/data/arkhiv/qualification/anarchist-public-98071f3`.
+`$DATA_ROOT/arkhiv/qualification/anarchist-public-98071f3`.
 It contains the original Compose configuration, catalog dump, previous Caddy
 site and activation/ingress receipts. Existing independent archive/restore
 evidence remains retained; the fresh checkpoint restore drill is recorded below.
@@ -48,16 +48,16 @@ A whole-file Caddy rollback is appropriate only while its current hash still
 matches this activation's ingress receipt. Keep the newer catalog checkpoint
 and archive files; rollback does not delete or replace the database.
 
-Fresh checkpoint recovery subsequently passed on Kuznya. All 17 restored table
+Fresh checkpoint recovery subsequently passed on the CI VM. All 17 restored table
 counts match the source counts observed after cutover. The exact retained
 public API image `sha256:09c261dd3f3d9ced6891bf9a6cd95fd203d6404af9d1f0aa20704d2c3e1a3203`
 serves 699 documents, denies the private `a-info` collection and returns the
 original 9,337,316-byte LittleGreenSongbook PDF with the recorded SHA-256.
-The checkpoint was transferred independently of Almaz and its checksum matched.
+The checkpoint was transferred independently of the production server and its checksum matched.
 
 An initial test used the older private API image and returned all 714 stored
 records. That failure is retained in `failed-private-image-check.json`; it proves
 why rollback must select the exact public artifact. No production service or
 original was replaced during the recovery check. The successful receipt is
 `/home/ci/.local/state/arkhiv-private-qualification/anarchist-public-recovery-20261004/receipt.json`
-on Kuznya, with a protected copy on Kvant.
+on the CI VM, with a protected copy on the development host.

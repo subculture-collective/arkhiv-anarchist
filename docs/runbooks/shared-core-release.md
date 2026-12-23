@@ -5,20 +5,20 @@ shared Arkhiv core in print compatibility mode, not the API in `backend/`. The
 frontend is unchanged. `deploy/core-release.json` records the reviewed core
 release and `deploy/archive-core.env` pins its immutable image digest.
 
-## Live layout on Almaz
+## Live layout on the production server
 
 | Part | Where |
 |---|---|
-| Compose project | `anarchist-core` in `/mnt/spektr/server/data/anarchist-core/`; its `compose.yml` is `deploy/core-compose.yml` |
-| Settings | `.env` there: `ARCHIVE_ENGINE_IMAGE` (the bootstrap pin), `ARCHIVE_ROOT` (`/mnt/spektr/server/data/arkhiv/pilot`, the legacy archive, mounted read-only), `CORE_SUBNET` |
+| Compose project | `anarchist-core` in `$DATA_ROOT/anarchist-core/`; its `compose.yml` is `deploy/core-compose.yml` |
+| Settings | `.env` there: `ARCHIVE_ENGINE_IMAGE` (the bootstrap pin), `ARCHIVE_ROOT` (`$DATA_ROOT/arkhiv/pilot`, the legacy archive, mounted read-only), `CORE_SUBNET` |
 | Database | service `db` (PostgreSQL 17, data in `runtime/database`), network alias `anarchist-core-db` |
 | Credentials | `runtime/` (mode 0700): owner password and URL for `operator`, URL of the read-only `arkhiv_reader` role for `core` |
 | Core | service `core`, container `anarchist-core-core-1`: `ARKHIV_COMPATIBILITY=print`, `ARKHIV_PUBLIC=1`, `VHNESS_COLLECTION=anarchist-zines` |
 | Collections | `anarchist-zines` (699 public documents, 700 public variants) and `a-info-zines` (15 documents, private as in the legacy app). Compatibility serving takes one collection, so `core` serves `anarchist-zines`; `operator` has both in `VHNESS_COLLECTIONS` |
 | Public access | all 700 public variants are automatic access: the owner's collection decision (`review-public-collection --approve-public`), not manual reviews |
-| Routing | `core` joins `arkhiv-pilot_public-reader` as `anarchist-core`. The web container `arkhiv-pilot-public-web-1` bind-mounts `/mnt/spektr/server/data/arkhiv/public-nginx.conf`, whose `/api/` location resolves `anarchist-core:8080` through Docker DNS at request time, so a recreated core is picked up without a reload |
+| Routing | `core` joins `arkhiv-pilot_public-reader` as `anarchist-core`. The web container `arkhiv-pilot-public-web-1` bind-mounts `$DATA_ROOT/arkhiv/public-nginx.conf`, whose `/api/` location resolves `anarchist-core:8080` through Docker DNS at request time, so a recreated core is picked up without a reload |
 | arkhiv.subcult.tv | its Caddy site sends `/api/documents*`, `/api/assets/*` and `/api/collections` to the same web container, so those paths follow the same upstream |
-| Legacy API | Retired on 2026-12-06: the `public-api` service is out of `/mnt/spektr/server/data/arkhiv/compose.json` (Compose project `arkhiv-pilot`) and the container `arkhiv-pilot-public-api-1` is removed. The image and the database `arkhiv` in `arkhiv-pilot-db-1` are kept, and the rollback below recreates the container |
+| Legacy API | Retired on 2026-12-06: the `public-api` service is out of `$DATA_ROOT/arkhiv/compose.json` (Compose project `arkhiv-pilot`) and the container `arkhiv-pilot-public-api-1` is removed. The image and the database `arkhiv` in `arkhiv-pilot-db-1` are kept, and the rollback below recreates the container |
 | Cutover evidence | `cutover-20261114/` in the project directory: the off-host backup copy it was built from, the export, migration plan and apply receipts, comparisons and the switch script |
 
 The `arkhiv_reader` role has `default_transaction_read_only=on`. `migrate`
@@ -31,7 +31,7 @@ the kernel killed the dumping PostgreSQL process and the server recovered.
 The deployment refused activation. Keep enough memory for a full dump while
 the reader is running; a successful idle dump alone does not establish that.
 
-The database was built from the newest off-host backup on NUC with
+The database was built from the newest off-host backup on the backup host with
 `scripts/export_print_legacy.py --source backup`,
 `scripts/prepare_print_migration.py` and `scripts/apply_print_migration.py` from
 the arkhiv repository, as rehearsed on arkhiv#50. Each collection kept its legacy
@@ -45,7 +45,7 @@ legacy database, which the site no longer reads. Migrate acquisition to the
 core before re-enabling it; reading and downloading remain available. The legacy backup, audit,
 retention, restore and monitor timers still run against the legacy stack.
 
-Set `c="docker compose --project-directory /mnt/spektr/server/data/anarchist-core -p anarchist-core"`
+Set `c="docker compose --project-directory $DATA_ROOT/anarchist-core -p anarchist-core"`
 for the commands below.
 
 ## Automatic core deploys
@@ -64,7 +64,7 @@ provided the repository variable `CORE_DEPLOY_ENABLED` is `true`. The job:
    version and the core's revision); CI refuses it if its layers differ from the
    pin's;
 3. sends the image to the `anarchist-archive-core` receiver profile with its own
-   key (`HOMELAB_CORE_DEPLOY_KEY`) and runs `deploy REVISION`. On Almaz the
+   key (`HOMELAB_CORE_DEPLOY_KEY`) and runs `deploy REVISION`. On the production server the
    receiver takes a validated dump of the core database
    (`~/.local/libexec/anarchist-core-predeploy-backup`, keeping the five newest
    in `backups/`), runs `operator migrate` with the new image, swaps `core`,
@@ -101,7 +101,7 @@ switch script writes the nginx config in place, because it is a single-file bind
 mount, and reloads nginx without recreating the web container:
 
 ```sh
-S=/mnt/spektr/server/data/anarchist-core/cutover-20261114/scripts/switch.sh
+S=$DATA_ROOT/anarchist-core/cutover-20261114/scripts/switch.sh
 bash $S legacy   # start the legacy API, wait for /api/ready, restore proxy_pass http://public-api:8080
 bash $S core     # point /api at anarchist-core:8080, check /api/version, stop the legacy API
 ```
